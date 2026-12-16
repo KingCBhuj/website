@@ -21,7 +21,7 @@ a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,
 <div class="app"><div class="main"><div class="bar" role="toolbar" aria-label="Wall tools"><a href="/utopia/">← Utopia</a><label for="c-note">Note colour</label><select id="c-note"></select><label for="f-topic">Topic</label><select id="f-topic"></select><label for="f-name">Name</label><input type="text" id="f-name" maxlength="40" placeholder="Anonymous" autocomplete="nickname"><label for="f-show">Show</label><select id="f-show"></select><button type="button" id="b-share">Share wall</button><button type="button" id="trends-toggle" aria-expanded="false" aria-controls="trends">Trending</button></div>
 <p id="info">Tap an empty spot on the wall to pin a sticky note. Tap a note to like it, comment or share. Everything is public and cannot be edited by visitors, so please do not share personal details. To request removal, message Chirag Chande.</p><p id="msg" role="status"></p>
 <div id="scroll"><div id="stage"><canvas id="wall" width="3200" height="1800" tabindex="0" aria-label="Shared wall. Tap an empty spot to pin a sticky note, tap a note to like or comment, or press Enter to add one."></canvas></div></div></div>
-<aside id="trends" aria-label="Trending beyond Utopia"><h2>Trending beyond Utopia</h2><p class="sub">Ideas from around the web. Tap a hashtag to start a note about it.</p><div id="trend-list" aria-live="polite"></div></aside></div>
+<aside id="trends" aria-label="Trending beyond Utopia"><h2>Trending beyond Utopia</h2><p class="sub">Real headlines from around the web. Tap one to read it.</p><div id="trend-list" aria-live="polite"></div></aside></div>
 <div id="panel" role="dialog" aria-modal="false" aria-labelledby="pn-text" hidden><div class="top"><div><p id="pn-text"></p><p id="pn-meta"></p></div><button type="button" id="pn-close" aria-label="Close">Close</button></div><ul id="cm-list" aria-live="polite"></ul><form id="cm-form"><label for="cm-in" hidden>Add a comment</label><input type="text" id="cm-in" maxlength="300" placeholder="Add a comment" autocomplete="off"><button type="submit" class="pri" id="cm-send">Post</button></form><div class="acts"><button type="button" id="pn-like">♥ Like</button><button type="button" id="pn-share">Share</button></div><p id="pn-note">Comments are public. Please be kind and do not share personal details.</p></div>
 <script>
 (function(){
@@ -95,10 +95,43 @@ $('f-show').addEventListener('change',function(){prefs.show=this.value;savePrefs
 window.addEventListener('resize',resize);
 resize();redraw();msg('Loading the wall...');load();loadStats();
 setInterval(function(){if(!document.hidden){load();loadStats()}},5000);
-var FALLBACK=[{title:'What makes a good life?'},{title:'Technology and everyday life'},{title:'Community and nature'}];
-function tagOf(t){var s=String(t||'').replace(/\s+[-–|]\s+[^-–|]+$/,'');var w=s.replace(/[^A-Za-z0-9\s]/g,' ').split(/\s+/).filter(Boolean).slice(0,3);if(!w.length)return '';return '#'+w.map(function(x){return x.charAt(0).toUpperCase()+x.slice(1)}).join('').slice(0,30)}
-function renderTrends(rows){var box=$('trend-list');box.textContent='';var dup={},n=0;(rows||[]).forEach(function(t){var h=tagOf(t.title);if(!h||dup[h.toLowerCase()]||n>=10)return;dup[h.toLowerCase()]=1;n++;var b=document.createElement('button');b.type='button';b.className='hash';b.textContent=h;b.addEventListener('click',function(){prefs.topic='Something else';savePrefs();$('f-topic').value=prefs.topic;closeTrends();openEditor(200+Math.random()*(W-400),150+Math.random()*(HT-300),h+' ')});box.appendChild(b)});if(!n){var p=document.createElement('p');p.className='empty';p.textContent='Trending topics are being prepared.';box.appendChild(p)}}
-function loadTrends(){fetch(REST+'trending_topics?select=title,score&status=eq.published&order=score.desc&limit=10',{headers:H}).then(function(r){if(!r.ok)throw new Error();return r.json()}).then(function(rows){renderTrends(rows&&rows.length?rows:FALLBACK)}).catch(function(){renderTrends(FALLBACK)})}
+function renderTrends(rows){
+  var box=$('trend-list');
+  box.textContent='';
+  box.style.display='block';
+  var seen={},out=[],n=0;
+  (rows||[]).forEach(function(t){
+    var src=(t&&t.sources)||[];
+    var take=0;
+    for(var i=0;i<src.length&&take<3&&n<10;i++){
+      var s=src[i];
+      if(!s||!s.url||!s.title)continue;
+      if(seen[s.url])continue;
+      seen[s.url]=1;
+      out.push(s);n++;take++;
+    }
+  });
+  if(!out.length){
+    var p=document.createElement('p');
+    p.className='empty';
+    p.textContent='Headlines are being prepared.';
+    box.appendChild(p);
+    return;
+  }
+  out.forEach(function(s){
+    var a=document.createElement('a');
+    a.href=s.url;a.target='_blank';a.rel='noopener';
+    a.textContent=s.title;
+    a.style.cssText='display:block;padding:11px 0;border-bottom:1px solid #eeebe0;color:#252920;text-decoration:none;font:15px/1.35 Georgia,serif';
+    box.appendChild(a);
+  });
+}
+function loadTrends(){
+  fetch(REST+'trending_topics?select=title,summary,sources,score&status=eq.published&order=score.desc&limit=10',{headers:H})
+    .then(function(r){if(!r.ok)throw new Error();return r.json()})
+    .then(function(rows){renderTrends(rows)})
+    .catch(function(){renderTrends([])})
+}
 function closeTrends(){$('trends').classList.remove('open');$('trends-toggle').setAttribute('aria-expanded','false')}
 $('trends-toggle').addEventListener('click',function(){var open=$('trends').classList.toggle('open');this.setAttribute('aria-expanded',open?'true':'false')});
 loadTrends();setInterval(function(){if(!document.hidden)loadTrends()},900000);
