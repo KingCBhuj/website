@@ -141,6 +141,7 @@ initAuth();
 function setView(v){document.body.classList.remove('v-news','v-wall');document.body.classList.add('v-'+v);$('t-news').setAttribute('aria-selected',v==='news'?'true':'false');$('t-wall').setAttribute('aria-selected',v==='wall'?'true':'false');if(v==='wall'){resize();redraw()}}
 $('t-news').addEventListener('click',function(){setView('news')});$('t-wall').addEventListener('click',function(){setView('wall')});
 setView(wantLogin()||location.hash.indexOf('access_token')>-1?'wall':'news');
+function dec(t){var x=document.createElement('textarea');x.innerHTML=String(t==null?'':t);return x.value}
 function renderTrends(rows){
   var box=$('trend-list');
   box.textContent='';
@@ -167,7 +168,7 @@ function renderTrends(rows){
   out.forEach(function(s){
     var a=document.createElement('a');
     a.href=s.url;a.target='_blank';a.rel='noopener';
-    a.textContent=s.title;
+    a.textContent=dec(s.title);
     a.style.cssText='display:block;padding:11px 0;border-bottom:1px solid #eeebe0;color:#252920;text-decoration:none;font:15px/1.35 Georgia,serif';
     box.appendChild(a);
   });
