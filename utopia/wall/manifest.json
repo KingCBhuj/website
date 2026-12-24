@@ -1,13 +1,13 @@
 {
   "id": "/",
-  "name": "Utopia Wall",
+  "name": "The Wall",
   "short_name": "Wall",
-  "description": "A shared white wall where anyone can pin sticky notes, tagged by topic.",
+  "description": "News you care about, plus anything you want to share, everything you want to see.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#36552c",
+  "background_color": "#faf8f3",
+  "theme_color": "#faf8f3",
   "icons": [
     {
       "src": "/icon.svg",
