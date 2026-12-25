@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://di-wall.com/sitemap.xml
+Sitemap: https://di-wall.com/sitemap-posts.xml
