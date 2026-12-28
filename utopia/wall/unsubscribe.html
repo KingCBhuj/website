@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Unsubscribe | The Wall</title>
+<style>body{font-family:Georgia,serif;background:#faf8f3;color:#1a1a1a;max-width:520px;margin:60px auto;padding:0 20px;line-height:1.6}h1{font-size:26px}button{font:600 15px system-ui,sans-serif;padding:10px 22px;border:0;border-radius:999px;background:#c1121f;color:#fff;cursor:pointer}button[disabled]{opacity:.5}a{color:#c1121f}</style>
+</head>
+<body>
+<h1>Daily digest</h1>
+<p id="t">Stop the daily digest email from The Wall?</p>
+<p><button id="b" type="button">Unsubscribe</button></p>
+<p><a href="/">Back to The Wall</a></p>
+<script>
+(function(){
+var u=new URLSearchParams(location.search).get('u'),t=document.getElementById('t'),b=document.getElementById('b');
+var FN='https://uleatcvnmsibdjybrmwo.supabase.co/functions/v1/daily-digest';
+if(!u){t.textContent='This unsubscribe link is incomplete. You can turn the digest off in your profile on The Wall.';b.hidden=true;return}
+b.addEventListener('click',function(){b.disabled=true;t.textContent='Working...';
+fetch(FN+'?u='+encodeURIComponent(u),{method:'POST'}).then(function(r){return r.json()}).then(function(j){
+t.textContent=j&&j.found?'You are unsubscribed. You will not get any more digest emails.':'This link is no longer valid. You can turn the digest off in your profile on The Wall.';b.hidden=true}).catch(function(){t.textContent='Something went wrong. Please try again.';b.disabled=false})});
+})();
+</script>
+</body>
+</html>
